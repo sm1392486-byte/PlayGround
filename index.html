@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>APEX // Collision</title>
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <div id="hud">
+    <header>
+      <div class="brand"><span class="mark">A</span><div><b>APEX</b><small>COLLISION SERIES</small></div></div>
+      <div class="race-info"><small>LAP</small><b id="lap">1 / 3</b><i></i><small>POSITION</small><b><span id="position">2</span><em>/4</em></b></div>
+      <div class="damage"><small>DAMAGE</small><div class="damage-bar"><span id="damage"></span></div></div>
+    </header>
+    <div class="speed"><div class="digits"><b id="speed">184</b><span>KM/H</span></div><div class="gear"><small>GEAR</small><b id="gear">5</b></div></div>
+    <div class="minimap"><canvas id="map" width="180" height="180"></canvas><span>N</span></div>
+    <div class="message" id="message"><small>CHECKPOINT</small><b id="messageText">PERFECT LINE</b></div>
+    <div class="controls left-controls"><button id="left" aria-label="Steer left">‹</button><button id="right" aria-label="Steer right">›</button></div>
+    <div class="controls right-controls"><button id="brake" aria-label="Brake">BRAKE</button><button id="gas" aria-label="Accelerate">GO</button></div>
+  </div>
+  <div id="start"><div class="start-card"><small>SEASON 01 • EVENT 04</small><h1>APEX <i>COLLISION</i></h1><p>Two rivals. One mountain pass. No room for fear.</p><button id="startBtn">START RACE</button></div></div>
+  <div id="slowmo"><b>SLOW-MO</b><div><span></span></div></div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
