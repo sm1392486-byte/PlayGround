@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
   <title>APEX // Collision</title>
-  <script type="module" crossorigin src="/assets/index-D0e1ymaD.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-0SDcrDEl.css">
+  <script type="module" crossorigin src="/assets/index-C8c5t3s5.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-COGIdv0h.css">
 </head>
 <body>
   <canvas id="game"></canvas>
@@ -17,11 +17,13 @@
     </header>
     <div class="speed"><div class="digits"><b id="speed">184</b><span>KM/H</span></div><div class="gear"><small>GEAR</small><b id="gear">5</b></div></div>
     <div class="minimap"><canvas id="map" width="180" height="180"></canvas><span>N</span></div>
-    <div class="message" id="message"><small>CHECKPOINT</small><b id="messageText">PERFECT LINE</b></div>
+    <div class="message" id="message"><small id="messageLabel">CHECKPOINT</small><b id="messageText">PERFECT LINE</b></div>
     <div class="controls left-controls"><button id="left" aria-label="Steer left">‹</button><button id="right" aria-label="Steer right">›</button></div>
     <div class="controls right-controls"><button id="brake" aria-label="Brake">BRAKE</button><button id="gas" aria-label="Accelerate">GO</button></div>
   </div>
   <div id="start"><div class="start-card"><small>SEASON 01 • EVENT 04</small><h1>APEX <i>COLLISION</i></h1><p>Two rivals. One mountain pass. No room for fear.</p><button id="startBtn">START RACE</button></div></div>
+  <div id="countdown"></div>
   <div id="slowmo"><b>SLOW-MO</b><div><span></span></div></div>
+  <div id="results"><div class="result-card"><small id="resultEyebrow">RACE COMPLETE</small><h2 id="resultTitle">2ND <i>PLACE</i></h2><div class="result-stats"><div><small>TIME</small><b id="raceTime">01:42.36</b></div><div><small>BEST LAP</small><b id="bestLap">00:32.18</b></div><div><small>DAMAGE</small><b id="finalDamage">12%</b></div></div><button id="restartBtn">RACE AGAIN</button></div></div>
 </body>
 </html>
