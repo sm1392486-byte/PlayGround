@@ -68,13 +68,52 @@ const rival=makeCar(0x286fe5,false);rival.position.set(2.7,0,-8);scene.add(rival
 const sparks=[];
 function spark(pos){for(let i=0;i<14;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.045,4,4),new THREE.MeshBasicMaterial({color:i%3?0xffaa22:0xffffff}));m.position.copy(pos);m.userData.v=new THREE.Vector3((Math.random()-0.5)*.38,Math.random()*.35,(Math.random()-0.5)*.38);m.userData.life=1;scene.add(m);sparks.push(m)}}
 
-let started=false, speed=184, steer=0, throttle=false, braking=false, slowmo=false, damage=0, impactCooldown=0, lap=1;
-const keys={};addEventListener('keydown',e=>keys[e.key.toLowerState?e.key.toLowerState():e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerState?e.key.toLowerState():e.key.toLowerCase()]=false);
-function hold(id,down,up){const el=document.querySelector(id);el.addEventListener('pointerdown',e=>{e.preventDown&&e.preventDefault();el.setPointerCapture(e.pointerId);down()});el.addEventListener('pointerup',()=>up());el.addEventListener('pointercancel',()=>up())}
+let started=false, racing=false, finished=false, countdownActive=false;
+let speed=184, steer=0, throttle=false, braking=false, slowmo=false, damage=0, impactCooldown=0, lap=1;
+let raceStart=0, lapStart=0, raceTime=0, bestLap=Infinity, distance=0, checkpoint=0, position=2;
+const keys={};
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['arrowleft','arrowright','arrowup','arrowdown',' '].includes(e.key.toLowerCase()))e.preventDefault()});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+function hold(id,down,up){const el=document.querySelector(id);el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture(e.pointerId);down()});el.addEventListener('pointerup',()=>up());el.addEventListener('pointercancel',()=>up())}
 hold('#left',()=>steer=-1,()=>steer=0);hold('#right',()=>steer=1,()=>steer=0);hold('#gas',()=>throttle=true,()=>throttle=false);hold('#brake',()=>braking=true,()=>braking=false);
-document.querySelector('#startBtn').onclick=()=>{started=true;document.querySelector('#start').classList.add('gone')};
+
+function formatTime(ms){const m=Math.floor(ms/60000),s=Math.floor((ms%60000)/1000),c=Math.floor((ms%1000)/10);return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}.${String(c).padStart(2,'0')}`}
+function showMessage(label,text,duration=1200){const msg=document.querySelector('#message');document.querySelector('#messageLabel').textContent=label;document.querySelector('#messageText').textContent=text;msg.classList.remove('hot');void msg.offsetWidth;msg.classList.add('hot');clearTimeout(showMessage.timer);showMessage.timer=setTimeout(()=>{document.querySelector('#messageLabel').textContent='CHECKPOINT';document.querySelector('#messageText').textContent='PERFECT LINE';msg.classList.remove('hot')},duration)}
+
+function startCountdown(){
+ countdownActive=true;racing=false;const cd=document.querySelector('#countdown');let n=3;
+ cd.textContent=n;cd.classList.remove('go','pop');void cd.offsetWidth;cd.classList.add('pop');
+ const timer=setInterval(()=>{n--;if(n>0){cd.textContent=n;cd.className='pop'}else if(n===0){cd.textContent='GO';cd.className='go pop'}else{clearInterval(timer);cd.textContent='';countdownActive=false;racing=true;raceStart=performance.now();lapStart=raceStart;started=true}},700)
+}
+document.querySelector('#startBtn').onclick=()=>{document.querySelector('#start').classList.add('gone');startCountdown()};
 
 let roadOffset=0;
+function updateRace(now,dt){
+ if(!racing||finished)return;
+ raceTime=now-raceStart;
+ distance+=speed*dt*.055;
+ if(distance>900){distance-=900;lap++;lapStart=now;showMessage('LAP','LAP '+lap+' / 3',1500);if(lap>3){finishRace()}}
+ checkpoint=Math.floor(distance/225)%4;
+ position=speed>175?1:2;
+ document.querySelector('#lap').textContent=Math.min(lap,3)+' / 3';
+ document.querySelector('#position').textContent=position;
+}
+function finishRace(){
+ racing=false;finished=true;
+ if(raceTime<600000){const lapTime=nowLapTime();if(lapTime<bestLap)bestLap=lapTime}
+ position=speed>175?1:2;
+ document.querySelector('#results').classList.add('show');
+ document.querySelector('#resultTitle').innerHTML=(position===1?'1ST':'2ND')+' <i>PLACE</i>';
+ document.querySelector('#raceTime').textContent=formatTime(raceTime);document.querySelector('#bestLap').textContent=formatTime(bestLap===Infinity?raceTime:bestLap);document.querySelector('#finalDamage').textContent=Math.round(damage)+'%';
+}
+function nowLapTime(){return performance.now()-lapStart}
+
+function resetRace(){
+ started=false;racing=false;finished=false;speed=184;steer=0;throttle=false;braking=false;slowmo=false;damage=0;impactCooldown=0;lap=1;raceTime=0;bestLap=Infinity;distance=0;checkpoint=0;position=2;roadOffset=0;player.position.set(-2,0,8);rival.position.set(2.7,0,-8);
+ document.querySelector('#lap').textContent='1 / 3';document.querySelector('#position').textContent='2';document.querySelector('#damage').style.width='0%';document.querySelector('#results').classList.remove('show');document.querySelector('#start').classList.add('gone');startCountdown();
+}
+document.querySelector('#restartBtn').onclick=resetRace;
+
 function update(dt){
  dt=Math.min(dt,.035)*(slowmo?.28:1);
  const left=keys.arrowleft||keys.a||false,right=keys.arrowright||keys.d||false,gas=keys.arrowup||keys.w||throttle,brake=keys.arrowdown||keys.s||braking;
@@ -106,6 +145,12 @@ const map=document.querySelector('#map'),ctx=map.getContext('2d');
 function drawMap(){ctx.clearRect(0,0,180,180);ctx.save();ctx.translate(90,90);ctx.strokeStyle='rgba(255,255,255,.18)';ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(-38,70);ctx.bezierCurveTo(-55,-20,-30,-70,0,-72);ctx.bezierCurveTo(30,-74,55,-20,38,70);ctx.stroke();ctx.strokeStyle='#eef5ef';ctx.lineWidth=3;ctx.stroke();ctx.fillStyle='#ff5627';ctx.beginPath();ctx.arc(player.position.x*2.5,45,5,0,7);ctx.fill();ctx.fillStyle='#2b79ff';ctx.beginPath();ctx.arc(rival.position.x*2.5,28,4,0,7);ctx.fill();ctx.restore();requestAnimationFrame(drawMap)}drawMap();
 
 let last=performance.now();
-function loop(now){const dt=(now-last)/1000;last=now;if(started)update(dt);else{camera.position.set(8,5.5,24);camera.lookAt(0,1,-4)}renderer.render(scene,camera);requestAnimationFrame(loop)}requestAnimationFrame(loop);
+function loop(now){
+ const dt=(now-last)/1000;last=now;
+ if(racing)updateRace(now,dt);
+ if(started&&racing)update(dt);else if(!started&&!countdownActive){camera.position.set(8,5.5,24);camera.lookAt(0,1,-4)}
+ renderer.render(scene,camera);requestAnimationFrame(loop)
+}
+requestAnimationFrame(loop);
 
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
